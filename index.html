@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniBuddy - Student Life Reimagined</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6C63FF;
+            --accent: #FF6B6B;
+            --success: #4ECDC4;
+            --warning: #FFD93D;
+            --dark: #2C3E50;
+            --light: #F8F9FA;
+            --border: #E0E0E0;
+            --text: #333;
+            --text-light: #666;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: var(--light);
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: white;
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 70px;
+            scroll-behavior: smooth;
+        }
+
+        .screen {
+            display: none;
+            padding: 20px;
+        }
+
+        .screen.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* HEADER */
+        .header {
+            background: white;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .header-icon {
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* BOTTOM NAVIGATION */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            height: 70px;
+            align-items: center;
+            z-index: 20;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            height: 100%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-light);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        /* CARDS */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text);
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--primary); 
+            color: white;
+        }
+
+        .btn-primary:active {
+            background: #5a52d5;
+            transform: scale(0.96);
+        }
+
+        .btn-secondary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-secondary:active {
+            background: #e55a5a;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        /* HOME SCREEN */
+        .greeting {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .greeting-text {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .greeting-icon {
+            font-size: 20px;
+        }
+
+        .streak-card {
+            background: linear-gradient(135deg, var(--primary) 0%, #7b68ff 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .streak-content h3 {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+
+        .streak-number {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .streak-icon {
+            font-size: 48px;
+        }
+
+        .schedule-item {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .schedule-time {
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .schedule-title {
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        .feed-item {
+            background: #fafafa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .feed-text {
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        /* FLOW SCREEN */
+        .mode-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            border-color: var(--primary);
+            background: #f0f0ff;
+        }
+
+        .mode-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .mode-label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .timer-display {
+            background: linear-gradient(135deg, var(--primary) 0%, #7b68ff 100%);
+            color: white;
+            padding: 40px 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .timer-value {
+            font-size: 64px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .timer-btn {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .timer-btn:active {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .studying-list {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 16px;
+        }
+
+        .studying-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-light);
+        }
+
+        .studying-name {
+            font-size: 13px;
+            padding: 6px 0;
+            color: var(--text);
+        }
+
+        /* CONNECT SCREEN */
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .user-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .user-meta {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .wave-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .wave-btn:active {
+            transform: scale(0.94);
+        }
+
+        .chat-badge {
+            background: var(--accent);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        /* CAMPUS SCREEN */
+        .date-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .featured-event {
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .event-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .event-details {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 12px;
+        }
+
+        .event-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .marketplace-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .item-icon {
+            font-size: 28px;
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .item-title {
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .item-price {
+            font-size: 13px;
+            color: var(--accent);
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .item-time {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        /* PROFILE SCREEN */
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary) 0%, #7b68ff 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .profile-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .profile-meta {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            padding: 8px 0;
+        }
+
+        .badge {
+            font-size: 32px;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .badge:active {
+            transform: scale(0.9);
+        }
+
+        .achievement-bar {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .achievement-title {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            background: var(--border);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        /* UTILITY */
+        .section-header {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-light);
+            margin: 20px 0 12px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        /* ANIMATIONS */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        .badge-popup {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            animation: slideUp 0.5s ease-out;
+            z-index: 30;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 20px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <span class="header-title">Good morning, Faruq</span>
+            <span class="header-icon">🔔</span>
+        </div>
+
+        <div class="content-area">
+            <!-- HOME SCREEN -->
+            <div id="home" class="screen active">
+                <div class="greeting">
+                    <span class="greeting-text">Your daily snapshot</span>
+                    <span class="greeting-icon">📊</span>
+                </div>
+
+                <div class="streak-card">
+                    <div class="streak-content">
+                        <h3>Your Study Streak</h3>
+                        <div class="streak-number" id="streakDays">7</div>
+                    </div>
+                    <div class="streak-icon">🔥</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Today's Schedule</div>
+                    <div class="schedule-item">
+                        <div>
+                            <div class="schedule-time">10:30 AM</div>
+                            <div class="schedule-title">CS201 Lecture</div>
+                            <div class="schedule-title">Room 204</div>
+                        </div>
+                        <button class="btn btn-small btn-primary">Join</button>
+                    </div>
+                    <div class="schedule-item">
+                        <div>
+                            <div class="schedule-time">2:00 PM</div>
+                            <div class="schedule-title">Group Study</div>
+                            <div class="schedule-title">Eduacation Library</div>
+                        </div>
+                        <button class="btn btn-small btn-primary">Join</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">For You</div>
+                    <div class="feed-item">
+                        <div class="feed-text">📚 Your EDM313 coursemates are discussing Assignment 3</div>
+                        <button class="btn btn-small btn-primary btn-full">Join Chat</button>
+                    </div>
+                    <div class="feed-item">
+                        <div class="feed-text">🍕 Campus Cafe 2-for-1 deal ends in 2 hours</div>
+                        <button class="btn btn-small btn-secondary btn-full">See Deal</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Campus Pulse</div>
+                    <div class="feed-item">
+                        <div class="feed-text">🔴 3 friends are at the Student Center now</div>
+                    </div>
+                    <div class="feed-item">
+                        <div class="feed-text">🎉 12 people going to Glass House for a programme</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FLOW SCREEN -->
+            <div id="flow" class="screen">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2 style="font-size: 20px; font-weight: 700;">Flow Mode</h2>
+                    <span style="font-size: 20px;">⚡</span>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Select Mode</div>
+                    <div class="mode-selector">
+                        <div class="mode-btn active" onclick="selectMode(this, 'study')">
+                            <div class="mode-icon">📚</div>
+                            <div class="mode-label">Study</div>
+                        </div>
+                        <div class="mode-btn" onclick="selectMode(this, 'group')">
+                            <div class="mode-icon">🤝</div>
+                            <div class="mode-label">Group Study</div>
+                        </div>
+                        <div class="mode-btn" onclick="selectMode(this, 'music')">
+                            <div class="mode-icon">🎧</div>
+                            <div class="mode-label">Focus Music</div>
+                        </div>
+                        <div class="mode-btn" onclick="selectMode(this, 'reading')">
+                            <div class="mode-icon">📖</div>
+                            <div class="mode-label">Reading</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timer-display">
+                    <div class="timer-value" id="timerDisplay">25:00</div>
+                    <div class="timer-controls">
+                        <button class="timer-btn" id="startBtn" onclick="startTimer()">Start</button>
+                        <button class="timer-btn" onclick="pauseTimer()">Pause</button>
+                        <button class="timer-btn" onclick="stopTimer()">Stop</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Studying Now</div>
+                    <div class="studying-list">
+                        <div class="studying-title">Your Classmates in Flow</div>
+                        <div class="studying-name">• Sarah (CS201) - 18 mins</div>
+                        <div class="studying-name">• Mike (CS201) - 12 mins</div>
+                        <div class="studying-name">• Emma (CS201) - 5 mins</div>
+                        <div class="studying-name">• +8 more in Flow...</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Distraction Blocker</div>
+                    <div style="padding: 12px; background: #fff5f5; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 24px; margin-bottom: 8px;">🔒</div>
+                        <div style="font-size: 13px; font-weight: 600; color: var(--accent);">Social Media Blocked</div>
+                        <div style="font-size: 12px; color: var(--text-light); margin-top: 4px;" id="blockerStatus">Until you finish</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONNECT SCREEN -->
+            <div id="connect" class="screen">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h2 style="font-size: 20px; font-weight: 700;">Connect</h2>
+                    <span style="font-size: 20px;">✨</span>
+                </div>
+
+                <input type="text" class="search-box" placeholder="Search: name, class...">
+
+                <div class="section-header">Suggested for You</div>
+                
+                <div class="user-card">
+                    <div class="user-info">
+                        <div class="user-name">👤 Priya K.</div>
+                        <div class="user-meta">EDM313 • 3 mutuals</div>
+                    </div>
+                    <div class="user-actions">
+                        <button class="wave-btn" onclick="waveUser(this)">Wave</button>
+                        <button class="wave-btn" style="background: var(--accent);" onclick="connectUser(this)">+</button>
+                    </div>
+                </div>
+
+                <div class="user-card">
+                    <div class="user-info">
+                        <div class="user-name">👤 James T.</div>
+                        <div class="user-meta">Design Club • 5 mutuals</div>
+                    </div>
+                    <div class="user-actions">
+                        <button class="wave-btn" onclick="waveUser(this)">Wave</button>
+                        <button class="wave-btn" style="background: var(--accent);" onclick="connectUser(this)">+</button>
+                    </div>
+                </div>
+
+                <div class="user-card">
+                    <div class="user-info">
+                        <div class="user-name">👤 Sofia M.</div>
+                        <div class="user-meta">Math Club • 2 mutuals</div>
+                    </div>
+                    <div class="user-actions">
+                        <button class="wave-btn" onclick="waveUser(this)">Wave</button>
+                        <button class="wave-btn" style="background: var(--accent);" onclick="connectUser(this)">+</button>
+                    </div>
+                </div>
+
+                <div class="section-header">Study Buddy Match</div>
+                <div class="card">
+                    <div style="text-align: center;">
+                        <div style="font-size: 32px; margin-bottom: 12px;">🤝</div>
+                        <div style="font-weight: 600; margin-bottom: 8px;">Study Partner Found!</div>
+                        <div style="font-size: 13px; color: var(--text-light); margin-bottom: 12px;">You both need a study partner for CS201 midterm!</div>
+                        <button class="btn btn-primary btn-full">Meet Marcus</button>
+                    </div>
+                </div>
+
+                <div class="section-header">Active Chats</div>
+                <div class="chat-badge">CS201 Group (24 members)</div>
+                <div class="chat-badge">Design Club (12 members)</div>
+                <div style="font-size: 12px; color: var(--text-light); padding: 8px 0;">+3 more chats...</div>
+
+                <div class="section-header">Anonymous Corner</div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-small btn-primary" style="flex: 1;">Vent</button>
+                    <button class="btn btn-small btn-secondary" style="flex: 1;">Ask</button>
+                </div>
+            </div>
+
+            <!-- CAMPUS SCREEN -->
+            <div id="campus" class="screen">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h2 style="font-size: 20px; font-weight: 700;">Campus</h2>
+                    <span style="font-size: 20px;">📍</span>
+                </div>
+
+                <div class="date-tabs">
+                    <button class="tab-btn active">Today</button>
+                    <button class="tab-btn">Tomorrow</button>
+                    <button class="tab-btn">This Week</button>
+                </div>
+
+                <div class="featured-event">
+                    <div class="event-title">🎸 Battle of Bands</div>
+                    <div class="event-details">Tonight at 7PM @ Student Center</div>
+                    <div class="event-footer">
+                        <span>42 people going</span>
+                        <button class="btn btn-small btn-primary">RSVP</button>
+                    </div>
+                </div>
+
+                <div class="section-header">Campus Map</div>
+                <div class="card">
+                    <div style="background: #e8e8e8; height: 200px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 48px; margin-bottom: 8px;">🗺️</div>
+                            <div style="font-size: 13px; color: var(--text-light);">Interactive map showing friends, events, busy spots</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-header">Marketplace</div>
+                <div class="marketplace-item">
+                    <div class="item-icon">📚</div>
+                    <div class="item-details">
+                        <div class="item-title">EDM311 Textbook</div>
+                        <div class="item-price">₦5,000</div>
+                        <div class="item-time">2 hours ago</div>
+                    </div>
+                </div>
+
+                <div class="marketplace-item">
+                    <div class="item-icon">🛋️</div>
+                    <div class="item-details">
+                        <div class="item-title">Dorm Couch - Free</div>
+                        <div class="item-price">FREE</div>
+                        <div class="item-time">Must pick up today</div>
+                    </div>
+                </div>
+
+                <div class="marketplace-item">
+                    <div class="item-icon">🎧</div>
+                    <div class="item-details">
+                        <div class="item-title">AirPods Found @ Library</div>
+                        <div class="item-price">Claim</div>
+                        <div class="item-time">Lost & Found</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-secondary btn-full" style="margin-top: 12px;">Post Item</button>
+
+                <div class="section-header">Deals Nearby</div>
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 600; font-size: 13px;">🍕 Pizza Hut: 20% off</div>
+                            <div style="font-size: 12px; color: var(--text-light); margin-top: 4px;">.edu students only</div>
+                        </div>
+                        <div style="font-size: 12px; color: var(--accent); font-weight: 700;">2h left ⏳</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROFILE SCREEN -->
+            <div id="me" class="screen">
+                <div class="profile-header">
+                    <div class="profile-name">Alex M.</div>
+                    <div class="profile-meta">EMSA '26 • Design Club • 🎨</div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-icon">🔥</div>
+                        <div class="stat-value" id="statsStreak">15</div>
+                        <div class="stat-label">Day Streak</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-value" id="statsPoints">2,450</div>
+                        <div class="stat-label">Points</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-icon">🏅</div>
+                        <div class="stat-value" id="statsRank">#42</div>
+                        <div class="stat-label">In EDM311</div>
+                    </div>
+                </div>
+
+                <div class="section-header">Recent Badges</div>
+                <div class="badge-row">
+                    <div class="badge" onclick="showBadgePopup('Early Bird')">🌅</div>
+                    <div class="badge" onclick="showBadgePopup('Night Owl')">🦉</div>
+                    <div class="badge" onclick="showBadgePopup('Social Butterfly')">🦋</div>
+                    <div class="badge" onclick="showBadgePopup('Focus Master')">🎯</div>
+                </div>
+                <button class="btn btn-small btn-primary">View All Badges</button>
+
+                <div class="section-header">Achievements</div>
+                <div class="achievement-bar">
+                    <div class="achievement-title">Study Marathon</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 80%;"></div>
+                    </div>
+                    <div class="progress-text">8/10 days</div>
+                </div>
+
+                <div class="achievement-bar">
+                    <div class="achievement-title">Social Butterfly</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 60%;"></div>
+                    </div>
+                    <div class="progress-text">12/20 connections</div>
+                </div>
+
+                <div class="section-header">Your Portfolio</div>
+                <div class="card">
+                    <div style="font-size: 13px; margin-bottom: 8px;">📁 Projects: 3</div>
+                    <div style="font-size: 13px; margin-bottom: 8px;">💼 Skills: 12</div>
+                    <div style="font-size: 13px; margin-bottom: 12px;">👍 Endorsements: 24</div>
+                    <button class="btn btn-small btn-primary btn-full">Share as PDF</button>
+                </div>
+
+                <div class="section-header">Friend Activity</div>
+                <div class="card">
+                    <div style="font-size: 13px; color: var(--text-light);">Sarah just earned 🌙 "Late Night Scholar"</div>
+                </div>
+
+                <div class="section-header">Settings</div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-small btn-primary" style="flex: 1;">Edit Profile</button>
+                    <button class="btn btn-small btn-secondary" style="flex: 1;">Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAVIGATION -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchScreen('home')">
+                <div class="nav-item-icon">🏠</div>
+                <div>Home</div>
+            </div>
+            <div class="nav-item" onclick="switchScreen('flow')">
+                <div class="nav-item-icon">⚡</div>
+                <div>Flow</div>
+            </div>
+            <div class="nav-item" onclick="switchScreen('connect')">
+                <div class="nav-item-icon">✨</div>
+                <div>Connect</div>
+            </div>
+            <div class="nav-item" onclick="switchScreen('campus')">
+                <div class="nav-item-icon">📍</div>
+                <div>Campus</div>
+            </div>
+            <div class="nav-item" onclick="switchScreen('me')">
+                <div class="nav-item-icon">👤</div>
+                <div>Me</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let timerInterval = null;
+        let timeRemaining = 1500; // 25 minutes in seconds
+        let isRunning = false;
+
+        function switchScreen(screenId) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            // Show selected screen
+            document.getElementById(screenId).classList.add('active');
+
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.nav-item').classList.add('active');
+
+            // Update header
+            const titles = {
+                home: '🏠 Home',
+                flow: '⚡ Flow Mode',
+                connect: '✨ Connect',
+                campus: '📍 Campus',
+                me: '👤 Profile'
+            };
+            document.querySelector('.header-title').textContent = titles[screenId];
+        }
+
+        function selectMode(element, mode) {
+            // Deselect previous
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            // Select new
+            element.classList.add('active');
+            
+            const durations = { study: 1500, group: 1800, music: 2400, reading: 2100 };
+            timeRemaining = durations[mode];
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            document.getElementById('startBtn').textContent = 'Running...';
+            
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    isRunning = false;
+                    document.getElementById('startBtn').textContent = 'Start';
+                    showBadgePopup('Session Complete! 50 Focus Points Earned');
+                    earnPoints(50);
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                isRunning = false;
+                document.getElementById('startBtn').textContent = 'Resume';
+            }
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            timeRemaining = 1500;
+            updateTimerDisplay();
+            document.getElementById('startBtn').textContent = 'Start';
+        }
+
+        function waveUser(btn) {
+            btn.textContent = '👋 Waved!';
+            btn.disabled = true;
+            setTimeout(() => {
+                btn.textContent = 'Wave';
+                btn.disabled = false;
+            }, 2000);
+            showBadgePopup("You waved at " + btn.closest('.user-card').querySelector('.user-name').textContent);
+        }
+
+        function connectUser(btn) {
+            btn.textContent = '✓ Connected';
+            btn.style.opacity = '0.5';
+            showBadgePopup('New connection made! 25 points earned');
+            earnPoints(25);
+        }
+
+        function earnPoints(points) {
+            const currentPoints = parseInt(document.getElementById('statsPoints').textContent.replace(',', ''));
+            const newPoints = currentPoints + points;
+            document.getElementById('statsPoints').textContent = newPoints.toLocaleString();
+        }
+
+        function showBadgePopup(message) {
+            const popup = document.createElement('div');
+            popup.className = 'badge-popup';
+            popup.textContent = message;
+            document.body.appendChild(popup);
+
+            setTimeout(() => {
+                popup.remove();
+            }, 3000);
+        }
+
+        // Initialize
+        updateTimerDisplay();
+
+        // Random engaging notifications (every 30 seconds)
+        const notifications = [
+            '🔔 3 of your classmates are studying!',
+            '⚡ Your streak is getting longer!',
+            '🎯 Keep up the focus!',
+            '🔥 You\'re on fire!',
+            '📚 Join the study session!'
+        ];
+
+        setInterval(() => {
+            if (Math.random() > 0.7) {
+                showBadgePopup(notifications[Math.floor(Math.random() * notifications.length)]);
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
